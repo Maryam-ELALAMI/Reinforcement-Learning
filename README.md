@@ -255,6 +255,7 @@ class TrafficEnvironment:
 2. **Arrivée de nouveaux véhicules** :
    ```python
    new_cars = np.random.randint(0, 3, size=4)  # Ajoute 0-2 véhicules par direction
+   ```
 
 # Comparaison des performances de Q-Learning et SARSA
 
@@ -298,11 +299,11 @@ Où :
 
 ## Guide d'installation
 
-1. **Environnements de base** :
 ```bash
-pip install --upgrade gymnasium pygame numpy
+git clone https://github.com/Maryam-ELALAMI/Reinforcement-Learning.git
+cd Reinforcement-Learning
+python -m pip install -r requirements.txt
+jupyter notebook
 ```
-```bash
-# Cloner le dépôt
-git clone https://github.com/Maryam-ELALAMI/reinforcement-learning.git
-cd reinforcement-learning
+
+Ouvrir les notebooks TP1 à TP4 dans Jupyter. Les résultats peuvent varier selon les graines aléatoires et les versions des bibliothèques.
