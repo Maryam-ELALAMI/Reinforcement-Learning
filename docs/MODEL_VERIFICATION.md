@@ -1,12 +1,23 @@
-# Reinforcement learning verification
+# Verification protocol
 
-The notebook smoke tests run the original function definitions from TP3 and TP4 without changing the notebooks. They parse all four notebooks, train the original Q-Learning and SARSA functions for 10 episodes each with a fixed NumPy seed, and verify finite/nonzero Q-tables, reward arrays and PPO-related reward/advantage helpers.
+The educational objectives are unchanged. The notebooks use the Gymnasium five-value step API, fixed seeds, finite episodes, and independent evaluation. Old outputs were cleared because they represented the previous implementations.
+
+## Run locally or in CI
 
 ```bash
-python -m pip install numpy
+python -m pip install -r requirements.txt
+python -m pip check
 python -m unittest discover -s tests -v
 ```
 
-This is a reproducibility smoke test, not a full benchmark. The training environment contains a known vehicle-accounting issue (aggregate throughput is subtracted from each green lane). TP1/TP2 contain loops that do not consistently handle Gymnasium's truncation. The TP4 policy update computes a ratio from the same value rather than distinct current/old policy probabilities; its tabular probabilities are not normalized. It is therefore a pedagogical approximation, not a verified PPO agent. The tests do not assert convergence or algorithm superiority. None of these business-logic issues has been changed.
+CI additionally validates notebook schemas and runs the notebooks with a Jupyter kernel using nbconvert. GitHub Actions sets `MPLBACKEND=Agg` and `RL_REQUIRE_GYM=1`. The latter makes a missing Gymnasium dependency an error instead of permitting an integration-test skip. The integration test executes the actual notebook cells in order with plotting noninteractive and TP1 manual mode disabled. No models or data are downloaded.
 
-No saved trained model weights are tracked in this repository. Full notebook execution requires the additional dependencies and a compatible rendering environment.
+The test suite checks episode boundaries, the exploration floor, traffic flow conservation on both phases, valid states, repeatable training, PPO discounted returns, advantages, the clipping objective for positive and negative advantages, its numerical gradient, and normalized policy updates. Integration tests exercise the original environments and full configured training durations; success means the code runs and invariants hold, not that a policy has converged.
+
+## Interpretation and remaining limitations
+
+- TP1: GUI/manual control is optional and is not exercised by automated tests.
+- TP2: reports success on 100 held-out episodes for each policy; the environment is slippery.
+- TP3: the corrected simulator subtracts per-lane departures. The Q-table includes the light phase and groups queue sizes of 9 or more; this is a state approximation. The 100-step collection window is not a natural termination. A single training seed cannot establish superiority; compare independent training runs for statistical conclusions. Reward measures throughput, not waiting time or fairness.
+- TP4: PPO is a genuine tabular clipped surrogate update; old action probabilities are frozen during each update. The value estimate is bootstrapped at truncation. There is no neural-network approximation, entropy bonus, or convergence guarantee. The 400-episode experiment demonstrates a limited mean-score improvement but Taxi is not solved.
+- TP5 and TP6 are not present in the repository.
