@@ -242,7 +242,7 @@ class TrafficEnvironment:
 
 | Composant       | Type         | Valeurs                     | Description                     |
 |-----------------|--------------|-----------------------------|---------------------------------|
-| **État**        | `Box(4,)`    | [0-10] pour chaque direction| Nombre de véhicules en attente (Nord, Sud, Est, Ouest) |
+| **État**        | Tableau NumPy de taille 4 | Entiers positifs ou nuls (0–9 au reset)| Nombre de véhicules en attente (Nord, Sud, Est, Ouest) |
 | **Action**      | `Discrete(2)`| 0 ou 1                      | 0: Maintenir les feux actuels, 1: Changer les feux |
 | **Récompense**  | `float`      | ≥0                         | Nombre de véhicules ayant traversé l'intersection |
 
@@ -273,8 +273,8 @@ L'analyse comparative entre Q-Learning et SARSA révèle les performances suivan
 ![Comparaison Q-Learning vs SARSA](visualisation.png)
 
 ### Observations :
-- **Q-Learning** atteint une récompense cumulative plus élevée (327.77) que **SARSA** (327.06 ) après 1000 épisodes.
-- Les deux algorithmes montrent une progression significative au cours des 200 premiers épisodes.
+- **Q-Learning** obtient une moyenne de 327,77 contre 327,06 pour **SARSA** sur les 100 derniers épisodes de cette exécution (1 000 épisodes). Cet écart ne démontre pas une supériorité statistique.
+- Les courbes illustrent une progression au cours des 200 premiers épisodes.
 
 # TP4 - Proximal Policy Optimization (PPO)
 
@@ -307,3 +307,12 @@ jupyter notebook
 ```
 
 Ouvrir les notebooks TP1 à TP4 dans Jupyter. Les résultats peuvent varier selon les graines aléatoires et les versions des bibliothèques.
+
+
+## Tests unitaires
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Les tests vérifient le reset, les actions et les états non négatifs. Ils ne valident pas la conservation des véhicules : le simulateur actuel retire un nombre agrégé de véhicules à chaque voie verte, point à corriger lors d'une évolution du modèle. Les notebooks ne sont pas réentraînés par cette suite.
